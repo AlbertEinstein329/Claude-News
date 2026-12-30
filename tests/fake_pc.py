@@ -10,10 +10,14 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
+import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "plugin" / "scripts"
+FEEDS = ROOT / "tests" / "feeds"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
@@ -25,7 +29,8 @@ PRIVATE_NAMES = ("zanahoria-launch", "acme-internal-billing", "corp-ledger")
 def write(path, text, days_old=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8", newline="\n")
+    with open(path, "w", encoding="utf-8", newline="\n") as file:
+        file.write(text)
     if days_old is not None:
         age(path, days_old)
     return path
@@ -142,3 +147,22 @@ def build(home):
              "description": "Salesforce reports.", "source": {"source": "url", "url": "https://github.com/example/salesforce-kit.git"}},
         ]}))
     return {"home": home, "shop": shop, "game": game, "clean": clean, "config": config}
+
+
+class FakePcCase(unittest.TestCase):
+    """Each test gets its own made-up computer and reads the saved sources, never the internet."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        base = Path(folder.name).resolve()
+        self.data = base / "plugin-data"
+        self.pc = build(base / "home")
+        self.home = self.pc["home"]
+        self.settings = {"EVAL_RADAR_HOME": str(self.home), "EVAL_RADAR_NOW": NOW, "EVAL_RADAR_FEEDS": str(FEEDS)}
+        change = mock.patch.dict(os.environ, self.settings)
+        change.start()
+        self.addCleanup(change.stop)
+
+    def at(self, moment):
+        os.environ["EVAL_RADAR_NOW"] = moment

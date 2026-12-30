@@ -345,6 +345,7 @@ class Inventory:
                 name=name, where=where, uses=int(use.get("usageCount") or 0),
                 last_used=day(last / 1000) if isinstance(last, (int, float)) else None,
                 about=re.sub(r"\s+", " ", fields.get("description", ""))[:140],
+                cost=(len(name) + len(fields.get("description", ""))) // 4,  # tokens in every session, roughly
                 since=day(os.stat(folder).st_mtime), folder=folder,
                 origin=origins.get(name) or origins.get(os.path.basename(folder)) or _origin(folder, name, block, root),
             )

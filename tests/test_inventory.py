@@ -1,33 +1,21 @@
 import json
 import os
-import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
 import fake_pc
-from fake_pc import build, git, session, skill, write
+from fake_pc import FakePcCase, git, session, skill, write
 from radar_lib import refs
 from radar_lib.common import Pc
 from radar_lib.inventory import Inventory, find_projects
 
 
-class FakePcCase(unittest.TestCase):
-    def setUp(self):
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.pc = build(folder.name)
-        self.home = self.pc["home"]
-        self.data = Path(folder.name).resolve() / "plugin-data"
-        settings = mock.patch.dict(os.environ, {"EVAL_RADAR_HOME": str(self.home), "EVAL_RADAR_NOW": fake_pc.NOW})
-        settings.start()
-        self.addCleanup(settings.stop)
-
+class InventoryCase(FakePcCase):
     def inventory(self):
         return Inventory(Pc()).take()
 
 
-class Projects(FakePcCase):
+class Projects(InventoryCase):
     def test_finds_projects_and_leaves_out_what_is_not_one(self):
         found, models, gone = find_projects(Pc())
         self.assertEqual([folder for folder, _ in found], [self.pc["shop"], self.pc["game"], self.pc["clean"]])
@@ -57,7 +45,7 @@ class Projects(FakePcCase):
         self.assertEqual(set(tags["~/work/tidy"]), {"python", "fastapi"})
 
 
-class Skills(FakePcCase):
+class Skills(InventoryCase):
     def by_name(self):
         return {item["name"]: item for item in self.inventory().skills}
 
@@ -102,7 +90,7 @@ class Skills(FakePcCase):
         self.assertTrue(self.by_name()["old-converter"]["off"])
 
 
-class Models(FakePcCase):
+class Models(InventoryCase):
     def test_names_in_code_with_their_line(self):
         named = [(item["file"], item["line"], item["model"], item["kind"]) for item in self.inventory().models_named]
         self.assertEqual(named, [
@@ -122,7 +110,7 @@ class Models(FakePcCase):
         self.assertEqual(kinds["claude-opus-4-1"], "settings")
 
 
-class Privacy(FakePcCase):
+class Privacy(InventoryCase):
     def test_no_secret_is_kept(self):
         kept = {key: value for key, value in vars(self.inventory()).items() if key not in ("pc", "tags")}
         text = json.dumps(kept, default=str)
@@ -147,7 +135,7 @@ class Privacy(FakePcCase):
         self.assertEqual(self.inventory().mcp, {"billing", "github", fake_pc.PRIVATE_NAMES[1]})
 
 
-class MissingPaths(FakePcCase):
+class MissingPaths(InventoryCase):
     def test_a_deleted_file_is_reported_with_its_date(self):
         found = self.inventory().missing
         self.assertEqual(len(found), 1, found)

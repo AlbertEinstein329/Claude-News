@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+<title>claude.dev Blog</title>
+<link>https://claude.dev/</link>
+<item>
+<title>Shorter skills work better with Opus 5.6</title>
+<link>https://claude.dev/blog/shorter-skills/</link>
+<guid isPermaLink="true">https://claude.dev/blog/shorter-skills/</guid>
+<pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+<description>Step-by-step instructions written for older models now get in the way. What to delete &amp; what to keep.</description>
+<dc:creator>Ana Example</dc:creator>
+<category>Playbooks</category>
+</item>
+<item>
+<title>A post from the autumn</title>
+<link>https://claude.dev/blog/autumn/</link>
+<pubDate>Wed, 14 Oct 2026 12:00:00 GMT</pubDate>
+<description>Too old for a first scan.</description>
+<dc:creator>Ana Example</dc:creator>
+</item>
+</channel>
+</rss>

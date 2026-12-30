@@ -1,0 +1,38 @@
+{
+  "about": "Where the news comes from. The scripts contact these hosts and no other, always over HTTPS and without an account.",
+  "checked_on": "2026-12-30",
+  "hosts": [
+    "code.claude.com",
+    "claude.dev",
+    "platform.claude.com",
+    "api.github.com",
+    "raw.githubusercontent.com",
+    "hn.algolia.com",
+    "public.api.bsky.app",
+    "publish.x.com"
+  ],
+  "official": {
+    "changelog": {
+      "name": "Claude Code changelog",
+      "url": "https://code.claude.com/docs/en/changelog.md",
+      "page": "https://code.claude.com/docs/en/changelog"
+    },
+    "blog": {
+      "name": "claude.dev",
+      "url": "https://claude.dev/rss.xml",
+      "page": "https://claude.dev/"
+    },
+    "platform": {
+      "name": "Claude Platform release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+      "page": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    "models": {
+      "name": "Claude model retirement table",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+      "page": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    }
+  },
+  "github_topics": ["claude-code", "agent-skills"],
+  "hacker_news": ["claude code", "claude skills"]
+}

@@ -1,0 +1,47 @@
+{
+ "feed": [
+  {
+   "post": {
+    "uri": "at://did:plc:example/app.bsky.feed.post/3mabcdefghi2a",
+    "likeCount": 210,
+    "record": {
+     "text": "Delete half of your CLAUDE.md. Opus 5.6 follows short instructions better.",
+     "createdAt": "2026-12-26T10:00:00.000Z"
+    }
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:example/app.bsky.feed.post/3mabcdefghi2b",
+    "likeCount": 900,
+    "record": {
+     "text": "My lunch was great",
+     "createdAt": "2026-12-26T10:00:00.000Z"
+    }
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:example/app.bsky.feed.post/3mabcdefghi2c",
+    "likeCount": 80,
+    "record": {
+     "text": "A post about Claude skills by somebody else",
+     "createdAt": "2026-12-26T10:00:00.000Z"
+    }
+   },
+   "reason": {
+    "$type": "app.bsky.feed.defs#reasonRepost"
+   }
+  },
+  {
+   "post": {
+    "uri": "at://did:plc:example/app.bsky.feed.post/3mabcdefghi2d",
+    "likeCount": 50,
+    "record": {
+     "text": "Claude advice from the summer",
+     "createdAt": "2026-07-01T10:00:00.000Z"
+    }
+   }
+  }
+ ]
+}

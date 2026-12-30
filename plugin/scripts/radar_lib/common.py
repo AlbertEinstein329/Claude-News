@@ -89,12 +89,12 @@ def short_id(kind, *parts):
 def clean(text, limit, tags=True):
     """Text from the internet as one short line with no markup or hidden characters."""
     text = html.unescape(str(text or ""))
+    text = "".join(c if unicodedata.category(c)[0] != "C" else " " if c in "\n\r\t" else "" for c in text)
     if ORDERS.search(text):
         return "[hidden: this text gives orders to an AI]"
     if tags:
         text = re.sub(r"<[^<>]{0,300}>", " ", text)
     text = re.sub(r"\[([^\]]{1,300})\]\([^)\s]{1,600}\)", r"\1", text)
-    text = "".join(c if unicodedata.category(c)[0] != "C" else " " if c in "\n\r\t" else "" for c in text)
     text = re.sub(r"\s+", " ", text).strip()
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
@@ -125,7 +125,7 @@ def write_json(path, value):
     handle, temporary = tempfile.mkstemp(dir=str(path.parent), prefix=path.name, suffix=".tmp")
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as file:
-            json.dump(value, file, ensure_ascii=False, indent=1)
+            json.dump(value, file, indent=1)
         os.replace(temporary, path)
     except BaseException:
         os.unlink(temporary)

@@ -1,0 +1,30 @@
+{
+ "total_count": 2,
+ "items": [
+  {
+   "full_name": "example/unity-playtest",
+   "description": "A skill that plays your Unity scenes and reports what breaks",
+   "stargazers_count": 1800,
+   "forks_count": 190,
+   "created_at": "2026-12-10T00:00:00Z",
+   "archived": false,
+   "topics": [
+    "agent-skills",
+    "unity"
+   ],
+   "html_url": "https://github.com/example/unity-playtest"
+  },
+  {
+   "full_name": "example/terminal-colors",
+   "description": "Color themes for your terminal",
+   "stargazers_count": 640,
+   "forks_count": 71,
+   "created_at": "2026-12-18T00:00:00Z",
+   "archived": false,
+   "topics": [
+    "agent-skills"
+   ],
+   "html_url": "https://github.com/example/terminal-colors"
+  }
+ ]
+}
