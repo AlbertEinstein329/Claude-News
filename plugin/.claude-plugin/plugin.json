@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ai-setup-radar",
+  "displayName": "AI Setup Radar",
+  "version": "0.1.0",
+  "description": "Checks what changed in Claude and AI, compares it with the skills, plugins and projects on your computer, and reports only what affects you.",
+  "author": {
+    "name": "AlbertEinstein329",
+    "url": "https://github.com/AlbertEinstein329"
+  },
+  "homepage": "https://github.com/AlbertEinstein329/Claude-News",
+  "repository": "https://github.com/AlbertEinstein329/Claude-News",
+  "license": "MIT",
+  "keywords": ["claude-code", "skills", "outdated", "news", "changelog", "maintenance"]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "ai-setup-radar",
+  "description": "Find out what changed in AI and which of your own skills, plugins and projects it affects.",
+  "owner": {
+    "name": "AlbertEinstein329",
+    "url": "https://github.com/AlbertEinstein329"
+  },
+  "plugins": [
+    {
+      "name": "ai-setup-radar",
+      "source": "./plugin",
+      "category": "productivity"
+    }
+  ]
+}
