@@ -89,7 +89,7 @@ class Tree:
         return any(path == wanted or path.endswith("/" + wanted) for path in candidates)
 
     def deleted(self, wanted):
-        """'2026-10-02 (abc1234)' if git shows that the file was deleted or moved."""
+        """(path in git, '2026-10-02 (abc1234)', path it was moved to or None) if git shows that the file is gone."""
         if self._deleted is None:
             self._deleted, stamp = {}, None
             log = git(self.root, "log", "--diff-filter=D", "--no-renames", "--name-only", "--relative",
@@ -101,10 +101,13 @@ class Tree:
                     self._deleted.setdefault(line, stamp)
         for path, stamp in self._deleted.items():
             if path == wanted or path.endswith("/" + wanted):
-                return stamp
+                commit = re.search(r"\((\w+)\)$", stamp)[1]
+                moves = git(self.root, "show", "-M", "--diff-filter=R", "--name-status", "--relative", "--format=", commit)
+                return path, stamp, next((new for _, old, new in re.findall(r"^(R\d+)\t(.+)\t(.+)$", moves, re.M) if old == path), None)
         return None
 
-    def moved_to(self, wanted):
+    def same_name(self, wanted):
+        """The only file with that name, wherever it is now."""
         same_name = self.names.get(posixpath.basename(wanted), [])
         return same_name[0] if len(same_name) == 1 else None
 
@@ -137,16 +140,17 @@ def missing(text, file, tree, home, skill_folder=None):
         elif tree.has(inside):
             continue
         else:
-            stamp = tree.deleted(inside)
-            parent = posixpath.dirname(inside)
-            if stamp:
-                item.update(sure=True, why="git shows it was deleted or moved on " + stamp)
+            gone, parent = tree.deleted(inside), posixpath.dirname(inside)
+            if gone:
+                _, stamp, new = gone
+                item.update(sure=True, why=f"git shows it was moved to {new} on {stamp}" if new else f"git shows it was deleted on {stamp}")
+                if new and os.path.exists(os.path.join(root, new)):
+                    item["now"] = new
             elif tree.complete and parent and not path.endswith("/") and os.path.isdir(os.path.join(root, parent)):
                 item.update(sure=False, why="the folder exists but this file doesn't")
             else:
                 continue
-        now = tree.moved_to(inside) if tree else None
-        if now:
-            item["now"] = now
+        if tree and "now" not in item and tree.same_name(inside):
+            item["now"] = tree.same_name(inside)
         out.append(item)
     return out

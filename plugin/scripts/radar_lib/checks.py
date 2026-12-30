@@ -17,6 +17,7 @@ from .web import WebError
 MODELS_PAGE = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
 GUIDES = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-"
 OLD_ENOUGH_DAYS = 30
+WORTH_SAYING_TOKENS = 500
 
 
 def _names(models):
@@ -97,12 +98,12 @@ def unused_skills(inventory):
     unused = [skill for skill in inventory.skills
               if skill["where"] != "claude.ai" and not skill["uses"] and not skill["off"]
               and max(skill["since"] or "", skill["edited"] or "") < limit]
-    if not unused:
+    tokens = sum(skill["cost"] for skill in unused)
+    if tokens < WORTH_SAYING_TOKENS:
         return []
     unused.sort(key=lambda skill: -skill["cost"])
     return [{"id": short_id("unused"), "kind": "unused-skills", "sure": True,
-             "what": f"{len(unused)} skills with no recorded use. Their descriptions add about "
-                     f"{sum(skill['cost'] for skill in unused)} tokens to the start of a session",
+             "what": f"{len(unused)} skills with no recorded use. Their descriptions add about {tokens} tokens to the start of a session",
              "where": [skill["file"] for skill in unused[:8]], "places": len(unused),
              "fix": "turn them off with /skills, or see /skill-doctor", "weight": 20}]
 

@@ -33,7 +33,7 @@ class Collect(RadarCase):
         report = self.collect()
         self.assertEqual(report["scan"]["news_since"], "2026-12-16")
         self.assertTrue(report["scan"]["first_scan"])
-        self.assertEqual(len(report["findings"]), 6)
+        self.assertEqual(len(report["findings"]), 5)
         self.assertEqual([p["path"] for p in report["setup"]["projects"]],
                          ["~/work/" + fake_pc.PRIVATE_NAMES[0], "~/games/orbit", "~/work/tidy"])
         self.assertFalse([item for item in report["findings"] if "orbit" in str(item) or "tidy" in str(item)])

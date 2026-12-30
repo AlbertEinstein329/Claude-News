@@ -140,11 +140,21 @@ class MissingPaths(InventoryCase):
         found = self.inventory().missing
         self.assertEqual(len(found), 1, found)
         self.assertEqual((found[0]["path"], found[0]["line"], found[0]["sure"]), ("src/utils/format.ts", 4, True))
-        self.assertIn("2026-10-02", found[0]["why"])
+        self.assertIn("deleted on 2026-10-02", found[0]["why"])
 
-    def test_a_moved_file_says_where_it_is_now(self):
+    def test_a_file_with_the_same_name_may_be_the_one(self):
         write(self.pc["shop"] / "src" / "money" / "format.ts", "")
         self.assertEqual(self.inventory().missing[0]["now"], "src/money/format.ts")
+
+    def test_a_moved_file_says_where_it_went(self):
+        shop = self.pc["shop"]
+        (shop / "src" / "views").mkdir()
+        os.rename(shop / "src" / "app" / "page.tsx", shop / "src" / "views" / "home.tsx")
+        git(shop, "add", "-A")
+        git(shop, "commit", "-m", "tidy up", date="2026-11-05T10:00:00+00:00")
+        found = next(item for item in self.inventory().missing if item["path"] == "src/app/page.tsx")
+        self.assertIn("moved to src/views/home.tsx on 2026-11-05", found["why"])
+        self.assertEqual(found["now"], "src/views/home.tsx")
 
     def test_imports_and_files_of_the_skill(self):
         write(self.pc["clean"] / "CLAUDE.md", "See @docs/gone.md and `@docs/quoted.md`.\n")

@@ -1,5 +1,5 @@
 {
- "about": "People whose posts count as a recommendation. `who` is their job on the date below, `evidence` shows it, and `last_seen` is the newest post on X that a web search found. People marked `always` are searched in every scan and the rest take turns.",
+ "about": "People whose posts count as a recommendation. `who` is their job on the date below, `evidence` shows it, and `last_seen` is the newest post that was found, on X or, without an account there, on Bluesky. People marked `always` are searched in every scan and the rest take turns.",
  "checked_on": "2026-12-30",
  "people": [
   {"name": "Claude Developers", "who": "Anthropic, official account", "x": "ClaudeDevs", "evidence": "https://x.com/trq212/status/2044893583308918787", "last_seen": "2026-12-21", "always": true},
@@ -19,7 +19,7 @@
   {"name": "Thariq Shihipar", "who": "OpenAI, worked on Claude Code until October 2026", "x": "trq212", "evidence": "https://x.com/trq212/status/2125675533761671405", "last_seen": "2026-12-26"},
   {"name": "Matt Pocock", "who": "independent, publishes skills", "x": "mattpocockuk", "evidence": "https://github.com/mattpocock/skills", "last_seen": "2026-11-25"},
   {"name": "Alexandr Wang", "who": "Meta, chief AI officer", "x": "alexandr_wang", "evidence": "https://x.com/alexandr_wang/status/2094502557129543774", "last_seen": "2026-12-29"},
-  {"name": "Jesse Vincent", "who": "independent, created Superpowers", "bluesky": "s.ly", "evidence": "https://github.com/obra/superpowers"},
+  {"name": "Jesse Vincent", "who": "independent, created Superpowers", "bluesky": "s.ly", "evidence": "https://github.com/obra/superpowers", "last_seen": "2026-12-09"},
   {"name": "Romain Huet", "who": "OpenAI, developer experience", "x": "romainhuet", "evidence": "https://x.com/romainhuet", "last_seen": "2026-12-19"},
   {"name": "Michael Truell", "who": "SpaceX, Grok Build", "x": "mntruell", "evidence": "https://x.com/mntruell/status/2088277505933488137", "last_seen": "2026-12-07"},
   {"name": "Burke Holland", "who": "Microsoft, GitHub Copilot", "x": "burkeholland", "evidence": "https://x.com/burkeholland/status/2105459495833063754", "last_seen": "2026-10-22"},

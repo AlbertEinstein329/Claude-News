@@ -12,16 +12,20 @@ allowed-tools:
   - WebFetch(domain:claude.dev)
   - WebFetch(domain:code.claude.com)
   - WebFetch(domain:platform.claude.com)
+  - WebFetch(domain:github.com)
   - Read(//**/CLAUDE*.md)
   - Read(//**/AGENTS.md)
   - Read(//**/SKILL.md)
   - Read(//**/.claude/**/*.md)
 disallowed-tools:
-  - Bash(grep *)
-  - Bash(rg *)
-  - Bash(find *)
   - Bash(cat *)
-  - Bash(git grep *)
+  - Bash(curl *)
+  - Bash(find *)
+  - Bash(git *)
+  - Bash(grep *)
+  - Bash(ls *)
+  - Bash(rg *)
+  - PowerShell(git *)
   - PowerShell(Select-String *)
   - PowerShell(Get-Content *)
   - Read(//**/.env*)
@@ -36,6 +40,8 @@ disallowed-tools:
 Tell the user what changed in AI since the last report that touches their own setup, and what to do about it. They spend their time on their projects and don't follow AI news. A short report that is right beats a long one, and "nothing new for you" is a good report.
 
 A script collects the facts, the `scout` agent looks at X, and you judge.
+
+During a scan, use only the commands and tools that these steps name. They work without a permission question. Any other can bring one up, and a scheduled run would wait for an answer that nobody is there to give.
 
 If the user asked for one of these, go straight there: every week, [automate.md](references/automate.md); whether a skill still helps, [prove.md](references/prove.md).
 
@@ -68,10 +74,18 @@ It prints the `posts` that X confirms, with their real text and date. For the re
 
 ## 3. Judge
 
-Keep something only if you can name what it changes for this user: a file, a project, a setting or a habit. These are the ways to find out:
+The report has two halves: what of theirs fell behind, and what is new that they can use. `findings` give you the first. For the second, go through `news` and `posts` with their projects and their way of working in mind, and look for:
 
-- **Skills and CLAUDE.md files:** the Read tool. `cat`, `grep` and the like are blocked during a scan.
-- **Linked pages** on claude.dev, code.claude.com or platform.claude.com: WebFetch, or the agent that has it.
+- a command, a setting or a way of working that someone in `posts` uses and that suits what this user does,
+- a skill, plugin or repository for one of their projects,
+- a change in usage limits, prices or defaults that they would notice, above all if it ends soon.
+
+Someone with no time to follow the news counts on you for these. Two or three good ones are worth more than another small repair. If none qualifies, say so next to the coverage.
+
+In both halves, keep something only if you can name what it changes for this user: a file, a project, a setting or a habit. These are the ways to find out:
+
+- **Skills and CLAUDE.md files:** the Read tool. `cat`, `grep`, `ls`, `git` and the like are blocked during a scan.
+- **Pages** on claude.dev, code.claude.com, platform.claude.com and github.com: WebFetch, or the agent that has it. Open the page of a repository before you recommend it.
 - **Code and settings:** ask the script whether they use something, up to ten words at once. It answers with files and lines, and never shows what they hold. Don't open them, because keys live there and whatever you read stays in the conversation.
 
   ```bash
@@ -113,7 +127,7 @@ Then write the report as your last message, because a scheduled run keeps only t
    - Source: [<name>](<link>), <date>
 
 ## Consider it
-<A person on the list recommends it, with name and link, or an official source offers an improvement that can wait.>
+<Someone in `posts` recommends it, and you say who, or an official source offers an improvement that can wait.>
 
 ## Worth a look
 <Popular, and nobody checked it.>

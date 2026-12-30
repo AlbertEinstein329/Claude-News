@@ -40,6 +40,11 @@ class ChecksCase(FakePcCase):
         findings, self.coverage = checks.run(inventory, found, self.web, state)
         return findings
 
+    def add_clutter(self):
+        """Five more skills that nobody uses, with long descriptions."""
+        for number in range(5):
+            skill(self.pc["config"] / "skills", f"clutter-{number}", "Does something. " * 40)
+
     def kind(self, kind):
         return [item for item in self.run_checks() if item["kind"] == kind]
 
@@ -123,16 +128,20 @@ class CopiedSkills(ChecksCase):
 
 class UnusedAndOlder(ChecksCase):
     def test_skills_without_use(self):
-        found = self.kind("unused-skills")
-        self.assertEqual(found[0]["where"], ["~/.claude/skills/old-converter/SKILL.md"])
+        self.assertEqual(self.kind("unused-skills"), [])  # one with a short description isn't worth a point
+        self.add_clutter()
+        found = self.kind("unused-skills")[0]
+        self.assertEqual((found["places"], found["where"][0]), (6, "~/.claude/skills/clutter-0/SKILL.md"))
 
     def test_without_counts_it_does_not_accuse(self):
+        self.add_clutter()
         record = json.loads((self.home / ".claude.json").read_text(encoding="utf-8"))
         del record["skillUsage"]
         write(self.home / ".claude.json", json.dumps(record))
         self.assertEqual(self.kind("unused-skills"), [])
 
     def test_a_new_skill_gets_time(self):
+        self.add_clutter()
         skill(self.pc["config"] / "skills", "brand-new", days_old=3)
         self.assertNotIn("brand-new", str(self.kind("unused-skills")))
 
@@ -165,6 +174,7 @@ class Memory(ChecksCase):
         self.assertEqual(second[first[1]["id"]], "open since 2026-12-23")
 
     def test_the_most_serious_goes_first(self):
+        self.add_clutter()
         self.assertEqual([item["kind"] for item in self.run_checks()], [
             "retired-model", "new-model", "missing-path", "changed-original", "outdated-plugin", "unused-skills"])
 

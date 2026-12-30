@@ -79,7 +79,8 @@ def confirm(address, people, web, state, since):
         raise LeftOut("X says that someone else wrote it")
     words = re.search(r"<p[^>]*>(.*?)</p>", str(shown.get("html", "")), re.S)
     text = clean(html.unescape(re.sub(r"<br\s*/?>", " ", words[1])) if words else "", 400)
-    if text.startswith("@") or len(re.sub(r"\S*(t\.co|pic\.twitter\.com)/\S*|@\w+", "", text).strip()) < 30:
+    text = re.sub(r"\s*pic\.twitter\.com/\w+", "", text)
+    if text.startswith("@") or len(re.sub(r"\S*t\.co/\S*|@\w+", "", text).strip()) < 30:
         raise LeftOut("a reply, or a link without text")
     if not person.get("always") and not ABOUT_AI.search(text):
         raise LeftOut("about something else")
