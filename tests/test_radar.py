@@ -49,9 +49,19 @@ class Collect(RadarCase):
     def test_the_scout_learns_only_public_words(self):
         brief = self.collect()["scout_brief"]
         self.assertIn("unity", brief)
-        self.assertIn("Posts from 2026-12-06 to 2026-12-30", brief)
-        for word in (*fake_pc.PRIVATE_NAMES, *fake_pc.SECRETS, "orbit", "tidy", "commit-notes", "/", "~"):
+        self.assertIn("Dates: 2026-12-06 to 2026-12-30.", brief)
+        for word in (*fake_pc.PRIVATE_NAMES, *fake_pc.SECRETS, "orbit", "tidy", "commit-notes", "/", "~", "\\"):
             self.assertNotIn(word, brief)
+
+    def test_everybody_is_searched_within_two_weeks(self):
+        people = json.loads((fake_pc.ROOT / "plugin" / "data" / "people.json").read_text(encoding="utf-8"))["people"]
+        briefs = []
+        for moment in ("2026-12-30T12:00:00", "2027-01-06T12:00:00"):
+            self.at(moment)
+            briefs.append(self.collect()["scout_brief"])
+        for person in people:
+            times = sum(f"@{person['x']} " in brief for brief in briefs)
+            self.assertEqual(times, 2 if person.get("always") else 1, person)
 
     def test_a_large_setup_still_fits(self):
         for number in range(160):

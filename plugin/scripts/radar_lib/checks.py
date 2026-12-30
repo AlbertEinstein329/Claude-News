@@ -9,7 +9,7 @@ import re
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-from .common import now, read_text, short_id
+from .common import clean, now, read_text, short_id
 from .inventory import frontmatter
 from .news import current_models
 from .web import WebError
@@ -155,10 +155,12 @@ def _changed_original(skill, web):
         return None  # the copy is newer than the last change of the original
     lines = list(difflib.unified_diff(mine.split("\n"), theirs.split("\n"), lineterm="", n=0))[2:]
     more, fewer = sum(line[0] == "+" for line in lines), sum(line[0] == "-" for line in lines)
+    sample = [line[0] + " " + clean(line[1:], 140) for line in lines if line[0] in "+-" and line[1:].strip()]
     return {
         "id": short_id("copy", skill["file"], theirs), "kind": "changed-original", "sure": bool(date or origin["commit"]),
         "what": f"the original of skill {skill['name']} changed" + (f" on {date}" if date else "")
                 + (f", after this copy of {copied}" if copied else "") + f": {more} lines added, {fewer} removed",
+        "changes": sample[:8],
         "where": [skill["file"]], "url": f"https://github.com/{origin['repo']}/blob/{origin['ref']}/{path}", "date": date,
         "edited_here": {True: "yes, so updating would lose those edits", False: "no", None: "not known"}[edited_here],
         "weight": 60 + min(skill["uses"], 20)}

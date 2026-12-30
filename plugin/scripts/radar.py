@@ -23,7 +23,7 @@ from radar_lib import checks
 from radar_lib.common import PLUGIN_ROOT, Pc, load_data, now
 from radar_lib.inventory import Inventory
 from radar_lib.news import News
-from radar_lib.posts import check, oldest
+from radar_lib.posts import brief, check
 from radar_lib.state import State
 from radar_lib.web import Web
 
@@ -31,19 +31,10 @@ LIST_GETS_OLD_DAYS = 90
 MAX_OUTPUT = 26_000  # Claude Code cuts the output of a command at 30,000 characters
 
 
-def scout_brief(tags, since):
-    """What the scout may know: people, dates and tags of the closed list. Nothing else about this computer."""
-    known, people = load_data("tags.json")["tags"], load_data("people.json")["people"]
-    names = "; ".join(f"{person['name']} @{person['x']} ({person['who']})" for person in people if person.get("x"))
-    return (f"Posts from {oldest(since)} to {now().date().isoformat()}.\n"
-            f"Topics: Claude Code, skills, subagents, MCP, new Claude models"
-            + "".join(", " + known[tag]["words"][0] for tag in tags[:6]) + f".\nPeople: {names}")
-
-
 def summary(inventory):
     skills = sorted((s for s in inventory.skills if s["where"] != "claude.ai"), key=lambda s: -s["uses"])
-    listed = [{"name": s["name"], "file": s["file"], "uses": s["uses"], "edited": s["edited"], "about": s["about"][:100]}
-              for s in skills[:40]]
+    listed = [{"name": s["name"], "file": s["file"], "uses": s["uses"], "edited": s["edited"], "lines": s["lines"],
+               "about": s["about"][:100]} for s in skills[:40]]
     return {
         "projects": [{key: p[key] for key in ("path", "tags", "last_used")} for p in inventory.projects[:40]],
         "skills": listed, "skills_total": len(skills),
@@ -96,7 +87,7 @@ def collect(options):
         "scan": {"today": now().date().isoformat(), "news_since": since, "first_scan": state.first, "system": platform.system(),
                  "home": str(Pc().home)},
         "findings": findings, "news": items, "setup": summary(inventory),
-        "scout_brief": scout_brief(news.special or news.tags, since), "coverage": coverage + more, "notes": notes})
+        "scout_brief": brief(news.special, since), "coverage": coverage + more, "notes": notes})
     return report
 
 

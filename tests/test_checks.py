@@ -88,6 +88,7 @@ class CopiedSkills(ChecksCase):
         self.assertEqual(len(found), 1)
         self.assertEqual((found[0]["date"], found[0]["edited_here"], found[0]["sure"]), ("2026-12-05", "not known", True))
         self.assertEqual(found[0]["url"], "https://github.com/example/skills/blob/HEAD/skills/page-design/SKILL.md")
+        self.assertEqual(found[0]["changes"], ["- Old advice.", "+ New advice.", "+ - Start from the content, not from a template."])
         self.assertEqual(self.coverage[0]["detail"], "1 of 1 copied skills compared with their original")
 
     def test_the_same_text_with_other_line_ends_is_not_a_change(self):
