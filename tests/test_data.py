@@ -18,10 +18,13 @@ class Lists(unittest.TestCase):
         data = load("people.json")
         dt.date.fromisoformat(data["checked_on"])
         people = data["people"]
-        self.assertEqual(len({person["x"].lower() for person in people}), len(people))
+        for account in ("x", "bluesky"):
+            used = [person[account].lower() for person in people if account in person]
+            self.assertEqual(len(set(used)), len(used))
         for person in people:
             self.assertLessEqual(set(person), {"name", "who", "x", "bluesky", "evidence", "last_seen", "always"}, person)
-            self.assertRegex(person["x"], r"^\w{1,15}$")
+            self.assertTrue(person.get("x") or person.get("bluesky"), person)
+            self.assertRegex(person.get("x", "a"), r"^\w{1,15}$")
             self.assertRegex(person.get("bluesky", "a.b"), r"^[\w-]+(\.[\w-]+)+$")
             self.assertTrue(person["name"] and person["who"])
             self.assertEqual(urlsplit(person["evidence"]).scheme, "https")

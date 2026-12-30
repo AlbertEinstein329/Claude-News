@@ -55,6 +55,13 @@ class State:
             "at": now().isoformat(timespec="seconds"), "again": self.again, "version": version, "stars": stars, "catalog": catalog,
             "news": news, "findings": findings})
 
+    def add_pending(self, news):
+        """News that turned up after `collect`, such as posts."""
+        pending = read_json(self.folder / "pending.json")
+        if pending and news:
+            pending["news"].update(news)
+            write_json(self.folder / "pending.json", pending)
+
     def commit(self, told):
         """The report with the ids in `told` is about to come out. Returns the ids that nobody knows."""
         pending = read_json(self.folder / "pending.json")
@@ -62,7 +69,7 @@ class State:
             return None
         today = now().date().isoformat()
         titles = {**pending["news"], **pending["findings"]}
-        unknown = [item for item in told if item not in titles and not item.startswith("post-")]
+        unknown = [item for item in told if item not in titles]
         if self.again:
             pass  # state.previous.json already holds what came before the report that is being repeated
         elif (self.folder / "state.json").exists():
@@ -71,7 +78,6 @@ class State:
             write_json(self.folder / "state.previous.json", {})
         limit = (now().date() - dt.timedelta(days=FORGET_AFTER_DAYS)).isoformat()
         seen = {**{key: date for key, date in self.seen.items() if date > limit}, **dict.fromkeys(pending["news"], today)}
-        seen.update((item, today) for item in told if item.startswith("post-"))
         # A finding stays open while the scans keep finding it.
         still = {key: self.open[key] for key in pending["findings"] if key in self.open}
         write_json(self.folder / "state.json", {

@@ -20,6 +20,11 @@ MONTHS = {
     )
 }
 
+# People write about everything. This keeps the posts that can matter to someone who works with Claude.
+ABOUT_AI = re.compile(
+    r"\b(claude|anthropic|skills?|plugins?|(sub-?)?agents?|agentic|mcp|codex|copilot|cursor|grok build|prompt(s|ing)?|llms?|opus|sonnet|"
+    r"haiku|fable|coding|context window|evals?)\b", re.I)
+
 # Text that gives orders to an AI has no place in a release note or a repository
 # description. A match only hides the text. The real protection is elsewhere:
 # whoever reads the internet has no access to this computer, and nothing is

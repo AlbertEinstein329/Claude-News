@@ -48,9 +48,8 @@ class Collect(RadarCase):
 
     def test_the_scout_learns_only_public_words(self):
         brief = self.collect()["scout_brief"]
-        self.assertIn("unity", brief)
-        self.assertIn("Dates: 2026-12-06 to 2026-12-30.", brief)
-        for word in (*fake_pc.PRIVATE_NAMES, *fake_pc.SECRETS, "orbit", "tidy", "commit-notes", "/", "~", "\\"):
+        self.assertIn("\nBoris Cherny @bcherny December 2026\n", brief)
+        for word in (*fake_pc.PRIVATE_NAMES, *fake_pc.SECRETS, "orbit", "tidy", "commit-notes", "unity", "react", "/", "~", "\\"):
             self.assertNotIn(word, brief)
 
     def test_everybody_is_searched_within_two_weeks(self):
@@ -59,7 +58,7 @@ class Collect(RadarCase):
         for moment in ("2026-12-30T12:00:00", "2027-01-06T12:00:00"):
             self.at(moment)
             briefs.append(self.collect()["scout_brief"])
-        for person in people:
+        for person in [person for person in people if person.get("x")]:
             times = sum(f"@{person['x']} " in brief for brief in briefs)
             self.assertEqual(times, 2 if person.get("always") else 1, person)
 
@@ -162,7 +161,8 @@ class Posts(RadarCase):
         copy = self.data.parent / "plugin"
         shutil.copytree(fake_pc.ROOT / "plugin", copy, ignore=shutil.ignore_patterns("__pycache__"))
         write(copy / "data" / "people.json", json.dumps({"checked_on": "2026-12-30", "people": [
-            {"name": "Ana Example", "who": "Example Labs", "x": "ana_example"}]}))
+            {"name": "Ana Example", "who": "Example Labs", "x": "ana_example"},
+            {"name": "Blue Only", "who": "independent", "bluesky": "blue.example"}]}))
         global RADAR
         before, RADAR = RADAR, str(copy / "scripts" / "radar.py")
         self.addCleanup(globals().update, RADAR=before)
@@ -171,30 +171,52 @@ class Posts(RadarCase):
         return self.radar("posts", "--data", self.data, *addresses)
 
     def test_a_real_post(self):
-        post = self.check(POST)[0]
-        self.assertEqual((post["ok"], post["date"], post["who"]), (True, "2026-12-26", "Ana Example (Example Labs)"))
-        self.assertEqual(post["text"], "Skills under 100 lines work best with Opus 5.6. Delete & retry t.co/x")
+        result = self.check(POST, POST + "?s=20", "ana_example/2136763952133046272")
+        self.assertEqual(result["posts"], [{
+            "id": result["posts"][0]["id"], "date": "2026-12-26", "url": POST, "who": "Ana Example (Example Labs)",
+            "text": "Skills under 100 lines work best with Opus 5.6. Delete & retry t.co/x"}])
+        self.assertEqual((result["left_out"], result["coverage"]["ok"]), ({}, True))
 
-    def test_what_is_refused_and_why(self):
-        reasons = [post["why"] for post in self.check(
-            "https://x.com/someone_else/status/2136763952133046272",  # not on the list
-            "https://x.com/ana_example/status/2136039176401846272",   # on the list, but X doesn't know it
-            "https://x.com/ana_example/status/2105598595691446272",   # from October
-            "https://x.com/ana_example", "https://evil.example/ana_example/status/2136763952133046272")]
-        self.assertIn("isn't on the list", reasons[0])
-        self.assertIn("doesn't exist", reasons[1])
-        self.assertIn("from 2026-10-01", reasons[2])
-        self.assertIn("isn't the address", reasons[3])
-        self.assertIn("isn't the address", reasons[4])
+    def test_what_is_left_out_and_why(self):
+        result = self.check(
+            "https://x.com/someone_else/status/2136763952133046272",
+            "https://x.com/ana_example/status/2136039176401846272",  # nobody saved it, so X doesn't know it
+            "https://x.com/ana_example/status/2105598595691446272",  # from October
+            "https://x.com/ana_example", "https://evil.example/ana_example/status/2136763952133046272")
+        self.assertEqual(result["posts"], [])
+        self.assertEqual(result["left_out"], {
+            "written by someone who isn't on the list": 1, "deleted, or it never existed": 1, "outside the dates of this scan": 1,
+            "not the address of a post": 2})
 
-    def test_a_post_is_told_once(self):
+    def test_only_text_that_can_matter(self):
+        shown = [("@friend yes, we ship that tomorrow in the afternoon", "a reply, or a link without text"),
+                 ("https://t.co/abc", "a reply, or a link without text"),
+                 ("My garden looks wonderful this morning after all that rain", "about something else"),
+                 ("Keep each skill short and let the model read the rest of the files", None)]
+        folder = self.data.parent / "feeds" / "publish.x.com"
+        for place, (text, _) in enumerate(shown):
+            address = f"https_x.com_ana_example_status_{2136763952133046272 + place}"
+            write(folder / f"oembed__{address}", json.dumps({"author_url": "https://x.com/ana_example", "html": f"<p>{text}</p>"}))
+        for place, (text, why) in enumerate(shown):
+            result = self.radar("posts", "--data", self.data, f"ana_example/{2136763952133046272 + place}",
+                                EVAL_RADAR_FEEDS=str(folder.parent))
+            self.assertEqual(result["left_out"], {why: 1} if why else {}, text)
+            self.assertEqual([post["text"] for post in result["posts"]], [] if why else [text])
+
+    def test_the_month_in_the_searches(self):
+        for moment, month in (("2027-01-05T12:00:00", "December 2026"), ("2027-01-19T12:00:00", "January 2027")):
+            self.at(moment)
+            self.assertIn(f"Ana Example @ana_example {month}", self.collect()["scout_brief"])
+
+    def test_a_post_is_looked_at_once(self):
         self.collect()
-        post = self.check(POST)[0]
-        self.assertEqual(self.radar("commit", "--data", self.data, post["id"]), {"remembered": 1})
+        post = self.check(POST)["posts"][0]
+        self.assertEqual(self.radar("commit", "--data", self.data), {"remembered": 0})  # not even when it wasn't told
         self.collect()
-        self.assertIn("already told", self.check(POST)[0]["why"])
+        self.assertEqual(self.check(POST)["left_out"], {"already looked at in an earlier scan": 1})
         self.collect("--again")
-        self.assertTrue(self.check(POST)[0]["ok"])
+        self.assertEqual(self.check(POST)["posts"], [post])
+        self.assertEqual(self.radar("commit", "--data", self.data, post["id"]), {"remembered": 1})
 
 
 class Backup(RadarCase):

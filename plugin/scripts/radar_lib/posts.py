@@ -1,29 +1,32 @@
-"""Posts on X: what the scout is asked to look for, and the check of what it brings back.
+"""Posts on X: the searches that the scout runs, and the check of the addresses it brings back.
 
 The date is inside the post's number. Existence, author and text come from
 publish.x.com, X's own free service for showing posts on other sites.
 """
 
+import collections
 import datetime as dt
 import html
 import re
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
-from .common import clean, load_data, now, short_id
+from .common import ABOUT_AI, MONTHS, clean, load_data, now, short_id
 from .web import WebError
 
-ADDRESS = re.compile(r"https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/(\w{1,20})/status(?:es)?/(\d{12,20})(?:[/?#].*)?")
-SEARCH_DELAY_DAYS = 10  # web search finds posts days late, so look further back than the last scan
+ADDRESS = re.compile(r"(?:https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/)?(\w{1,20})/(?:status(?:es)?/)?(\d{12,20})(?:[/?#].*)?")
+SEARCH_DELAY_DAYS = 10  # web search finds some posts days late, so look further back than the last scan
 FIRST_POST = 1288834974657  # X counts time from here, in milliseconds
+MOST_CHECKED, MOST_SHOWN = 200, 40
 
 
 def oldest(since):
-    return (dt.date.fromisoformat(since) - dt.timedelta(days=SEARCH_DELAY_DAYS)).isoformat()
+    return dt.date.fromisoformat(since) - dt.timedelta(days=SEARCH_DELAY_DAYS)
 
 
 def posted_on(number):
     """The day a post came out, from its number."""
-    return dt.datetime.fromtimestamp(((int(number) >> 22) + FIRST_POST) / 1000, dt.timezone.utc).date().isoformat()
+    return dt.datetime.fromtimestamp(((int(number) >> 22) + FIRST_POST) / 1000, dt.timezone.utc).date()
 
 
 def people_for_this_scan(people):
@@ -33,40 +36,74 @@ def people_for_this_scan(people):
     return [person for person in people if person.get("always")] + others[now().date().toordinal() // 7 % 2::2]
 
 
-def brief(tags, since):
-    """All that the scout learns: public people, dates and tags of the closed list. Nothing else about this computer."""
-    known, start = load_data("tags.json")["tags"], oldest(since)
-    first = (int(dt.datetime.fromisoformat(start + "T00:00:00+00:00").timestamp() * 1000) - FIRST_POST) << 22
-    topics = ["Claude Code", "skills", "subagents", "MCP", "new Claude models"] + [known[tag]["words"][0] for tag in tags[:6]]
-    people = [f"- {person['name']} @{person['x']} ({person['who']})" for person in people_for_this_scan(load_data("people.json")["people"])]
-    return (f"Dates: {start} to {now().date().isoformat()}. In an x.com address, that means a post number of {first} or higher.\n"
-            f"Topics: {', '.join(topics)}.\nPeople:\n" + "\n".join(people))
+def brief(since):
+    """Everything the scout is told: public names and a month. Nothing about this computer.
+
+    The name, the account and the month find the newest posts. Adding a topic
+    finds old posts about that topic instead: in a test in December 2026, 12
+    recent posts from 20 people with topics and 70 from 14 without them.
+    """
+    start, today = oldest(since), now().date()
+    first = (int(dt.datetime(start.year, start.month, start.day, tzinfo=dt.timezone.utc).timestamp() * 1000) - FIRST_POST) << 22
+    days = collections.Counter((day.year, day.month) for day in (start + dt.timedelta(n) for n in range((today - start).days + 1)))
+    year, month = max(days, key=lambda one: (days[one], one))
+    month = f"{next(name for name, number in MONTHS.items() if number == month)} {year}"
+    return f"Lowest number: {first}\nSearches:\n" + "\n".join(
+        f"{person['name']} @{person['x']} {month}" for person in people_for_this_scan(load_data("people.json")["people"]))
 
 
-def check(address, web, state, since):
-    match = ADDRESS.fullmatch(address.strip())
+class LeftOut(Exception):
+    """Why a post can't go in the report."""
+
+
+def confirm(address, people, web, state, since):
+    """The post with its date and its text as X shows it. Raises LeftOut."""
+    match = ADDRESS.fullmatch(address)
     if not match:
-        return {"url": address[:200], "ok": False, "why": "it isn't the address of a post on X"}
+        raise LeftOut("not the address of a post")
     handle, number = match[1], match[2]
-    people = {person["x"].lower(): person for person in load_data("people.json")["people"] if person.get("x")}
-    person = people.get(handle.lower())
-    post = {"id": short_id("post", number), "url": f"https://x.com/{handle}/status/{number}", "ok": False}
+    person, date = people.get(handle.lower()), posted_on(number)
+    post = {"id": short_id("post", number), "date": date.isoformat(), "url": f"https://x.com/{handle}/status/{number}"}
     if not person:
-        return {**post, "why": f"@{handle} isn't on the list of verified people"}
-    post.update(who=f"{person['name']} ({person['who']})", date=posted_on(number))
+        raise LeftOut("written by someone who isn't on the list")
     if post["id"] in state.seen or post["id"] in state.rejected:
-        return {**post, "why": "already told in an earlier report"}
-    if not oldest(since) <= post["date"] <= now().date().isoformat():
-        return {**post, "why": f"it is from {post['date']}, outside the dates of this scan"}
+        raise LeftOut("already looked at in an earlier scan")
+    if not oldest(since) <= date <= now().date():
+        raise LeftOut("outside the dates of this scan")
     try:
         shown = web.json("https://publish.x.com/oembed?" + urllib.parse.urlencode(
             {"url": post["url"], "omit_script": "true", "dnt": "true"}))
     except WebError as error:
-        gone = "404" in str(error)
-        return {**post, "why": "it doesn't exist or was deleted" if gone else f"X couldn't confirm it ({error}), so don't recommend it"}
-    author = str(shown.get("author_url", "")).rstrip("/").rsplit("/", 1)[-1]
-    if author.lower() != handle.lower():
-        return {**post, "why": f"X says that @{author} wrote it"}
+        raise LeftOut("deleted, or it never existed" if "404" in str(error) else f"X didn't answer: {error}") from None
+    if str(shown.get("author_url", "")).rstrip("/").rsplit("/", 1)[-1].lower() != handle.lower():
+        raise LeftOut("X says that someone else wrote it")
     words = re.search(r"<p[^>]*>(.*?)</p>", str(shown.get("html", "")), re.S)
-    text = html.unescape(re.sub(r"<br\s*/?>", " ", words[1])) if words else ""
-    return {**post, "ok": True, "text": clean(text, 400)}
+    text = clean(html.unescape(re.sub(r"<br\s*/?>", " ", words[1])) if words else "", 400)
+    if text.startswith("@") or len(re.sub(r"\S*(t\.co|pic\.twitter\.com)/\S*|@\w+", "", text).strip()) < 30:
+        raise LeftOut("a reply, or a link without text")
+    if not person.get("always") and not ABOUT_AI.search(text):
+        raise LeftOut("about something else")
+    return {**post, "who": f"{person['name']} ({person['who']})", "text": text}
+
+
+def check(addresses, web, state, since):
+    """{posts, left_out, coverage}: those that X confirms, newest first, and how many didn't pass and why."""
+    people = {person["x"].lower(): person for person in load_data("people.json")["people"] if person.get("x")}
+    posts, left_out = {}, collections.Counter()
+
+    def one(address):
+        try:
+            return confirm(address, people, web, state, since)
+        except LeftOut as reason:
+            return str(reason)
+
+    with ThreadPoolExecutor(8) as pool:
+        for found in pool.map(one, dict.fromkeys(address.strip(" ,") for address in addresses[:MOST_CHECKED])):
+            if isinstance(found, str):
+                left_out[found] += 1
+            else:
+                posts[found["id"]] = found
+    shown = sorted(posts.values(), key=lambda post: post["date"], reverse=True)[:MOST_SHOWN]
+    silent = [reason for reason in left_out if reason.startswith("X didn't answer")]
+    detail = f"{len(shown)} recent posts of {len({post['who'] for post in shown})} people confirmed" + (f". {silent[0]}" if silent else "")
+    return {"posts": shown, "left_out": dict(left_out), "coverage": {"source": "X", "ok": not silent, "detail": detail}}

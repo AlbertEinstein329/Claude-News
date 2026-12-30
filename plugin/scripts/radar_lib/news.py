@@ -12,7 +12,7 @@ import xml.etree.ElementTree as xml
 from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 
-from .common import clean, load_data, now, short_id, us_date
+from .common import ABOUT_AI, clean, load_data, now, short_id, us_date
 from .web import Web, WebError
 
 FAMILIES = ("fable", "opus", "sonnet", "haiku")
@@ -370,8 +370,6 @@ class News:
         people = [person for person in load_data("people.json")["people"] if person.get("bluesky")]
         if not people:
             raise WebError("nobody on the list has an account there")
-        about = re.compile(r"\b(claude|skills?|sub-?agents?|agents?|mcp|codex|cursor|prompts?|llms?|opus|sonnet|coding)\b", re.I)
-
         def posts(person):
             address = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?" + urllib.parse.urlencode(
                 {"actor": person["bluesky"], "limit": 40, "filter": "posts_no_replies"})
@@ -380,7 +378,7 @@ class News:
                 post, record = entry.get("post") or {}, (entry.get("post") or {}).get("record") or {}
                 key = str(post.get("uri", "")).rsplit("/", 1)[-1]
                 date, text = str(record.get("createdAt"))[:10], str(record.get("text") or "")
-                if entry.get("reason") or date < self.since or not about.search(text) or not re.fullmatch(r"\w+", key):
+                if entry.get("reason") or date < self.since or not ABOUT_AI.search(text) or not re.fullmatch(r"\w+", key):
                     continue
                 likes = int(post.get("likeCount") or 0)
                 out.append({"id": short_id("post", key), "date": date,

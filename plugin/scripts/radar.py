@@ -87,13 +87,15 @@ def collect(options):
         "scan": {"today": now().date().isoformat(), "news_since": since, "first_scan": state.first, "system": platform.system(),
                  "home": str(Pc().home)},
         "findings": findings, "news": items, "setup": summary(inventory),
-        "scout_brief": brief(news.special, since), "coverage": coverage + more, "notes": notes})
+        "scout_brief": brief(since), "coverage": coverage + more, "notes": notes})
     return report
 
 
 def posts(options):
-    state, web = State.of_this_scan(options.data), Web()
-    return [check(address, web, state, state.since()) for address in options.address[:40]]
+    state = State.of_this_scan(options.data)
+    result = check(options.address, Web(), state, state.since())
+    state.add_pending({post["id"]: f"{post['who']}: {post['text'][:80]}" for post in result["posts"]})
+    return result
 
 
 def commit(options):
@@ -137,7 +139,7 @@ def main():
         if name == "collect":
             command.add_argument("--again", action="store_true", help="repeat the last report")
         elif name == "posts":
-            command.add_argument("address", nargs="+")
+            command.add_argument("address", nargs="+", help="https://x.com/HANDLE/status/NUMBER or HANDLE/NUMBER")
         elif name in ("commit", "reject"):
             command.add_argument("id", nargs="*" if name == "commit" else "+")
         elif name == "backup":
