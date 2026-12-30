@@ -10,7 +10,7 @@ AI Setup Radar es un plugin para [Claude Code](https://code.claude.com/docs/en/o
 
 ## Instalar
 
-Escribe esto en Claude Code:
+En la terminal, escribe esto en Claude Code:
 
 ```text
 /plugin install ai-setup-radar --marketplace AlbertEinstein329/Claude-News
@@ -23,9 +23,14 @@ Si tu versión es anterior a la 2.1.275, usa estas dos líneas:
 /plugin install ai-setup-radar@ai-setup-radar
 ```
 
+Sin la terminal:
+
+- **App de escritorio:** en la barra lateral, entra en **Plugins** (o **Customize** > **Plugins**), elige **Add** > **Add marketplace**, escribe `AlbertEinstein329/Claude-News` y añade `ai-setup-radar`. Después abre una sesión local nueva en la pestaña **Code**.
+- **VS Code:** escribe `/plugins`, añade `AlbertEinstein329/Claude-News` en **Marketplaces** e instala `ai-setup-radar` desde **Plugins**.
+
 Necesita Python 3.9 o posterior. En Windows se instala con `winget install Python.Python.3.13`.
 
-Sus listas de personas y fuentes también se hacen viejas, así que activa las actualizaciones: escribe `/plugin`, entra en **Marketplaces**, elige `ai-setup-radar` y activa la actualización automática (*auto-update*).
+Sus listas de personas y fuentes también se hacen viejas, así que activa las actualizaciones: en la terminal, escribe `/plugin`, entra en **Marketplaces**, elige `ai-setup-radar` y activa la actualización automática (*auto-update*).
 
 ## Usar
 
@@ -84,13 +89,13 @@ Ser popular no basta. Un repositorio con muchas estrellas y casi ningún fork qu
 
 ## Cuánto cuesta
 
-Una revisión tarda unos dos minutos y gasta uso de Claude como cualquier otra sesión. En nuestras pruebas con un modelo Opus fueron entre US$0.35 y US$0.85 a precio de API, y un modelo más pequeño cuesta menos. Con una suscripción, cuenta para tus límites de uso. El resto del tiempo, tenerlo instalado suma unos 250 tokens a cada sesión.
+Una revisión tarda dos o tres minutos y gasta uso de Claude como cualquier otra sesión. En nuestras pruebas, a precio de API, fueron entre US$0.35 y US$0.85 con un modelo Opus y entre US$0.30 y US$0.50 con uno Sonnet. Con una suscripción, cuenta para tus límites de uso. El resto del tiempo, tenerlo instalado suma unos 250 tokens a cada sesión.
 
 ## Límites
 
 - X se lee a través de la búsqueda web, gratis y sin cuenta, así que algunos posts se escapan.
 - Ve lo que hay en esta computadora: no ve claude.ai ni otros agentes como Codex o Cursor.
-- El script se prueba en Windows, macOS y Linux. La revisión completa con un Claude real solo se ha probado en Linux hasta ahora. Si algo falla en tu sistema, [abre un issue](https://github.com/AlbertEinstein329/Claude-News/issues).
+- El script se prueba en Windows, macOS y Linux. La revisión completa con un Claude real solo se ha probado en Linux y en la terminal hasta ahora. Si algo falla en tu sistema, [abre un issue](https://github.com/AlbertEinstein329/Claude-News/issues).
 
 ## Colaborar
 

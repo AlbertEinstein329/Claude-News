@@ -10,7 +10,7 @@ AI Setup Radar is a plugin for [Claude Code](https://code.claude.com/docs/en/ove
 
 ## Install
 
-Type this in Claude Code:
+In the terminal, type this in Claude Code:
 
 ```text
 /plugin install ai-setup-radar --marketplace AlbertEinstein329/Claude-News
@@ -23,9 +23,14 @@ If your version is older than 2.1.275, use these two lines instead:
 /plugin install ai-setup-radar@ai-setup-radar
 ```
 
+Without the terminal:
+
+- **Desktop app:** in the sidebar, go to **Plugins** (or **Customize** > **Plugins**), choose **Add** > **Add marketplace**, type `AlbertEinstein329/Claude-News` and add `ai-setup-radar`. Then open a new local session in the **Code** tab.
+- **VS Code:** type `/plugins`, add `AlbertEinstein329/Claude-News` in **Marketplaces** and install `ai-setup-radar` from **Plugins**.
+
 It needs Python 3.9 or later. On Windows, `winget install Python.Python.3.13` adds it.
 
-Its lists of people and sources also get old, so turn on updates: type `/plugin`, go to **Marketplaces**, choose `ai-setup-radar` and turn on auto-update.
+Its lists of people and sources also get old, so turn on updates: in the terminal, type `/plugin`, go to **Marketplaces**, choose `ai-setup-radar` and turn on auto-update.
 
 ## Use
 
@@ -84,13 +89,13 @@ Being popular isn't enough. A repository with many stars and almost no forks is 
 
 ## What it costs
 
-A scan takes about two minutes and spends Claude usage like any other session. In our tests with an Opus model it was between US$0.35 and US$0.85 at API prices, and a smaller model costs less. With a subscription it counts towards your usage limits. The rest of the time, having it installed adds about 250 tokens to each session.
+A scan takes two or three minutes and spends Claude usage like any other session. In our tests, at API prices, it was between US$0.35 and US$0.85 with an Opus model and between US$0.30 and US$0.50 with a Sonnet one. With a subscription it counts towards your usage limits. The rest of the time, having it installed adds about 250 tokens to each session.
 
 ## Limits
 
 - X is read through web search, for free and without an account, so some posts are missed.
 - It sees what is on this computer: not claude.ai, and not other agents such as Codex or Cursor.
-- The script is tested on Windows, macOS and Linux. The whole scan with a real Claude has only been tested on Linux so far. If something fails on your system, [open an issue](https://github.com/AlbertEinstein329/Claude-News/issues).
+- The script is tested on Windows, macOS and Linux. The whole scan with a real Claude has only been tested on Linux and in the terminal so far. If something fails on your system, [open an issue](https://github.com/AlbertEinstein329/Claude-News/issues).
 
 ## Contribute
 

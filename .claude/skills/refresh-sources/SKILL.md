@@ -40,7 +40,7 @@ A source that fails may have moved: find its new address in the site itself. A s
 
 ## 4. Facts in the guides
 
-Check against https://code.claude.com/docs what `plugin/skills/scan` and both READMEs say about Claude Code: commands, versions, the steps of the scheduled task, the options of `claude plugin eval` and the install line.
+Check against https://code.claude.com/docs what `plugin/skills/scan` and both READMEs say about Claude Code: commands, versions, the steps of the scheduled task, the options of `claude plugin eval` and how the plugin is installed in each app.
 
 ## 5. New version
 
