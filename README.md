@@ -84,7 +84,7 @@ Being popular isn't enough. A repository with many stars and almost no forks is 
 
 ## What it costs
 
-A scan takes about two minutes and spends Claude usage like any other session. In our tests with an Opus model it was between US$0.35 and US$0.85 at API prices, and a smaller model costs less. With a subscription it counts towards your usage limits.
+A scan takes about two minutes and spends Claude usage like any other session. In our tests with an Opus model it was between US$0.35 and US$0.85 at API prices, and a smaller model costs less. With a subscription it counts towards your usage limits. The rest of the time, having it installed adds about 250 tokens to each session.
 
 ## Limits
 

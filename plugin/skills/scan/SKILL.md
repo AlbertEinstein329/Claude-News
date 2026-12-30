@@ -64,7 +64,7 @@ It prints:
 
 ## 2. Look at X
 
-Start the agent `ai-setup-radar:scout` and wait for it (`run_in_background: false`). Its prompt is `scout_brief`, word for word and with nothing added: nothing about the user, their projects or their code goes into a web search. It returns posts written as `HANDLE/NUMBER`. Check all of them in one command:
+Start the agent `ai-setup-radar:scout` and wait for it (`run_in_background: false`). Its prompt is `scout_brief`, word for word and with nothing added: nothing about the user, their projects or their code goes into a web search. It returns posts written as `HANDLE/NUMBER`. Pass every one of them to the script in one command, even if there are 70. An address doesn't say what the post is about, so there is nothing to choose from yet:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/radar.py" posts --data "${CLAUDE_PLUGIN_DATA}" HANDLE/NUMBER HANDLE/NUMBER

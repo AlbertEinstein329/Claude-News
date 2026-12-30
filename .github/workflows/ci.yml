@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-26-intel]  # on 2026-12-30 GitHub had no macos-latest machines free
         python: ["3.14"]
         include:  # the oldest version that works; macOS brings its own, tested below
           - { os: ubuntu-24.04, python: "3.9" }  # the newer image doesn't have it

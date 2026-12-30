@@ -84,7 +84,7 @@ Ser popular no basta. Un repositorio con muchas estrellas y casi ningún fork qu
 
 ## Cuánto cuesta
 
-Una revisión tarda unos dos minutos y gasta uso de Claude como cualquier otra sesión. En nuestras pruebas con un modelo Opus fueron entre US$0.35 y US$0.85 a precio de API, y un modelo más pequeño cuesta menos. Con una suscripción, cuenta para tus límites de uso.
+Una revisión tarda unos dos minutos y gasta uso de Claude como cualquier otra sesión. En nuestras pruebas con un modelo Opus fueron entre US$0.35 y US$0.85 a precio de API, y un modelo más pequeño cuesta menos. Con una suscripción, cuenta para tus límites de uso. El resto del tiempo, tenerlo instalado suma unos 250 tokens a cada sesión.
 
 ## Límites
 
