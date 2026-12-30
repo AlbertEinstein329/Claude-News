@@ -79,12 +79,12 @@ Being popular isn't enough. A repository with many stars and almost no forks is 
 - It has no server, no account and no telemetry. It runs on your computer, inside your own Claude Code.
 - As in any Claude Code session, what Claude reads goes to Anthropic: the names and paths of your projects, the names of your skills, plugins and MCP servers, and the text of the skills and CLAUDE.md files that it reviews.
 - It never opens `.env` files or credentials. From Claude Code's own settings it keeps only names: folders, skills, hooks, MCP servers and models. From your code, only the names of Claude models and, when some change calls for it, the lines where a word appears, without showing what they say.
-- Web searches carry the names of public people and a month, and nothing about you. GitHub gets technologies from a [closed list](plugin/data/tags.json), such as `unity` or `react`, and the public addresses of the skills and plugins that it compares.
+- Web searches carry the names of public people and a month, and nothing about you. GitHub gets technologies from a [closed list](plugin/data/tags.json), such as `unity` or `react`, and the public addresses of the skills, plugins and repositories that it compares or is about to recommend.
 - What it reads on the internet is information, never an order. The agent that searches X can't open your files or run commands.
 
 ## What it costs
 
-A scan takes about two minutes and spends Claude usage like any other session. In our tests with an Opus model it was between US$0.40 and US$0.85 at API prices, and a smaller model costs less. With a subscription it counts towards your usage limits.
+A scan takes about two minutes and spends Claude usage like any other session. In our tests with an Opus model it was between US$0.35 and US$0.85 at API prices, and a smaller model costs less. With a subscription it counts towards your usage limits.
 
 ## Limits
 

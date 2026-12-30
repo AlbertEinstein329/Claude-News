@@ -79,12 +79,12 @@ Ser popular no basta. Un repositorio con muchas estrellas y casi ningún fork qu
 - No tiene servidor, ni cuenta, ni telemetría. Corre en tu computadora, dentro de tu propio Claude Code.
 - Como en cualquier sesión de Claude Code, lo que Claude lee llega a Anthropic: los nombres y rutas de tus proyectos, los nombres de tus skills, plugins y servidores MCP, y el texto de las skills y los CLAUDE.md que revisa.
 - Nunca abre archivos `.env` ni credenciales. De la configuración de Claude Code solo guarda nombres: carpetas, skills, hooks, servidores MCP y modelos. De tu código, solo los nombres de modelos de Claude y, cuando algún cambio lo pide, las líneas donde aparece una palabra, sin mostrar lo que dicen.
-- Las búsquedas web llevan nombres de personas públicas y un mes, y nada sobre ti. A GitHub le llegan tecnologías de una [lista cerrada](plugin/data/tags.json), como `unity` o `react`, y las direcciones públicas de las skills y plugins que compara.
+- Las búsquedas web llevan nombres de personas públicas y un mes, y nada sobre ti. A GitHub le llegan tecnologías de una [lista cerrada](plugin/data/tags.json), como `unity` o `react`, y las direcciones públicas de las skills, plugins y repositorios que compara o va a recomendar.
 - Lo que lee en internet es información, nunca una orden. El agente que busca en X no puede abrir tus archivos ni usar la terminal.
 
 ## Cuánto cuesta
 
-Una revisión tarda unos dos minutos y gasta uso de Claude como cualquier otra sesión. En nuestras pruebas con un modelo Opus fueron entre US$0.40 y US$0.85 a precio de API, y un modelo más pequeño cuesta menos. Con una suscripción, cuenta para tus límites de uso.
+Una revisión tarda unos dos minutos y gasta uso de Claude como cualquier otra sesión. En nuestras pruebas con un modelo Opus fueron entre US$0.35 y US$0.85 a precio de API, y un modelo más pequeño cuesta menos. Con una suscripción, cuenta para tus límites de uso.
 
 ## Límites
 

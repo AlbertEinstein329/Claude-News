@@ -387,18 +387,21 @@ class News:
                             "score": math.log10(1 + likes) * 2 + self.relevance.score(text)})
             return out
 
-        items, errors = [], []
+        total, best, errors = 0, [], []
         with ThreadPoolExecutor(6) as pool:
             for job in [pool.submit(posts, person) for person in people]:
                 try:
-                    items += [item for item in job.result() if self.new(item)]
+                    theirs = sorted((item for item in job.result() if self.new(item)), key=lambda item: -item["score"])
                 except WebError as error:
                     errors.append(str(error))
+                    continue
+                total += len(theirs)
+                best += theirs[:3]  # someone who writes every day doesn't push the rest out
+                self.unlisted += [item["id"] for item in theirs]
         if errors and len(errors) == len(people):
             raise WebError(errors[0])
-        items.sort(key=lambda item: -item["score"])
-        self.unlisted += [item["id"] for item in items]
-        return items[:8], f"{len(people) - len(errors)} of {len(people)} people answered, {len(items)} new posts, {len(items[:8])} listed"
+        best = sorted(best, key=lambda item: -item["score"])[:8]
+        return best, f"{len(people) - len(errors)} of {len(people)} people answered, {total} new posts, {len(best)} listed"
 
     def gather(self):
         """({source: items}, coverage) with every source asked at the same time."""

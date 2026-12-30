@@ -105,7 +105,7 @@ def main():
         "every point has its link and date, or its file": all(("](http" in p and "2026" in p) or "~/" in p or "`claude " in p for p in told),
     })
     second, more, again = common_checks("second", scan(folder, "second", "Write the report in Spanish", options), folder)
-    again["right after, it has nothing new"] = not points(second)
+    again["right after, it has nothing new"] = "\n## " not in second  # no level has points, only what is still open
 
     print(first, "\n\n" + "=" * 70 + "\n", second, "\n")
     failed = 0

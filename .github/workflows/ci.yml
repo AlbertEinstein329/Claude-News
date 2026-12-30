@@ -13,9 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.9", "3.14"]
-        exclude:
-          - { os: macos-latest, python: "3.9" }  # macOS brings its own, tested below
+        python: ["3.14"]
+        include:  # the oldest version that works; macOS brings its own, tested below
+          - { os: ubuntu-24.04, python: "3.9" }  # the newer image doesn't have it
+          - { os: windows-latest, python: "3.9" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

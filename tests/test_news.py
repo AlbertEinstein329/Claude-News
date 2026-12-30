@@ -139,6 +139,18 @@ class Gathering(FakePcCase):
         self.assertEqual([item["url"] for item in items["Bluesky"]], ["https://bsky.app/profile/ana.example/post/3mabcdefghi2a"])
         self.assertTrue(coverage["Bluesky"]["detail"].startswith("1 of 2 people answered"))
 
+    def test_one_busy_person_does_not_fill_bluesky(self):
+        def feed(address, *_):
+            name = "ana" if "ana.example" in address else "gone"
+            return {"feed": [{"post": {"uri": f"at://x/app.bsky.feed.post/{name}{number}", "likeCount": 900 - number, "record": {
+                "text": "Claude and me", "createdAt": "2026-12-26T10:00:00.000Z"}}} for number in range(20 if name == "ana" else 1)]}
+
+        with mock.patch.object(Web, "json", side_effect=feed), mock.patch.object(news, "load_data", with_people):
+            found = news.News(self.web, Inventory(Pc()).take(), State(self.data), "2026-12-16", "Linux")
+            items, detail = found.bluesky()
+        self.assertEqual([item["url"].rsplit("/", 1)[1] for item in items], ["ana0", "gone0", "ana1", "ana2"])
+        self.assertEqual((detail, len(found.unlisted)), ("2 of 2 people answered, 21 new posts, 4 listed", 21))
+
     def test_growth_of_known_repositories(self):
         state = State(self.data)
         state.stars = {"example/old-favorite": ["2026-12-20", 21000], "example/steady": ["2026-12-20", 8990]}
