@@ -38,6 +38,15 @@ Measuring spends the user's Claude usage: each task runs three times with the sk
    FAIL if <what a bad one has or lacks>.
    ```
 
+   Each task also needs this one, which doesn't count for the score and tells whether the skill was used:
+
+   ```markdown
+   ---
+   type: tool_used
+   tool: Skill
+   ---
+   ```
+
 4. **Run it**, with the model that the user works with:
 
    ```bash
@@ -46,7 +55,7 @@ Measuring spends the user's Claude usage: each task runs three times with the sk
 
    Add `--allow-tools Write Edit` if the skill writes files. If it runs commands, it also needs `Bash`, and that works only where Claude Code has a sandbox: macOS, WSL2, or Linux with bubblewrap.
 
-5. **Read Δ**, the score with the skill minus the score without it, and look at the runs that failed before you conclude anything.
+5. **Read Δ**, the score with the skill minus the score without it, and first the answers in the `report.html` whose path it prints. If everything fails in both, the checks are too strict. If the skill wasn't used, Δ says nothing about its text: what needs fixing is its `description`.
 
    - Clearly above zero: it still helps. Keep it.
    - Around zero: the model does the same without it. Offer to turn it off with `/skills`, which deletes nothing.
