@@ -2,7 +2,7 @@
 
 It has to be a task on this computer, because it reads the user's files. A cloud task can't see them, and `/loop` stops when the session closes.
 
-The task's prompt is `/ai-setup-radar:scan` and then, in the user's language, that the report should be written in that language. Once a week is enough: X shows up in web searches several days late anyway.
+The task's prompt is `/ai-setup-radar:scan` and then, in the user's language, that the report should be written in that language. Once a week is enough: each scan spends some of the user's Claude usage, and few things can't wait some days.
 
 ## In the Claude desktop app
 

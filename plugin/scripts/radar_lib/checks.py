@@ -15,6 +15,7 @@ from .news import current_models
 from .web import WebError
 
 MODELS_PAGE = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+GUIDES = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-"
 OLD_ENOUGH_DAYS = 30
 
 
@@ -181,7 +182,7 @@ def changed_originals(inventory, web):
         "source": "Originals of copied skills", "ok": not errors, "detail": detail + (f": {errors[0]}" if errors else "")}
 
 
-def new_model(inventory, models, versions):
+def new_model(inventory, models, versions, web):
     """Skills and instructions written before the model this computer uses came out."""
     current = current_models(models)
     families = [family for family in current if any(f"-{family}-" in used for used in inventory.models_used)]
@@ -199,18 +200,23 @@ def new_model(inventory, models, versions):
     texts = [item for item in inventory.instructions if item["edited"] < date]
     if not older and not texts:
         return []
-    return [{"id": short_id("audit", name), "kind": "new-model", "sure": True,
+    try:
+        web.text(f"{GUIDES}{name}.md", 2_000)
+        guide = {"guide": GUIDES + name}
+    except WebError:
+        guide = {}
+    return [{"id": short_id("audit", name), "kind": "new-model", "sure": True, **guide,
              "what": f"{name} came out on {date}. {len(older)} skills and {len(texts)} instruction files here are older than that",
              "where": [item["file"] for item in older[:4] + texts[:2]], "url": "https://code.claude.com/docs/en/changelog",
-             "fix": "Anthropic's own audit: the claude-api skill with `prompt-audit` and these files, the most used first",
-             "weight": 40}]
+             "fix": "/doctor prompt-audit, Anthropic's own review of these files. It takes a path to review only one of them",
+             "weight": 75}]
 
 
 def run(inventory, news, web, state):
     """(findings, coverage). Those already told and not solved come back as open."""
     found = missing_paths(inventory) + outdated_plugins(inventory) + unused_skills(inventory)
     if news.models:
-        found += retired_models(inventory, news.models) + new_model(inventory, news.models, news.versions)
+        found += retired_models(inventory, news.models) + new_model(inventory, news.models, news.versions, web)
     changed, line = changed_originals(inventory, web)
     found += changed
     found = [item for item in found if item["id"] not in state.rejected]

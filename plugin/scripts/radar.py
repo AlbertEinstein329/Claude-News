@@ -2,6 +2,7 @@
 """ai-setup-radar: the part of the work that needs no model.
 
   collect   read this computer, download the news and print both as JSON
+  find      say where the projects and the settings use a word: file and line, never the content
   posts     check posts on X: author, date and existence
   commit    remember what the report is about to tell
   reject    never tell these again
@@ -15,13 +16,14 @@ import datetime as dt
 import json
 import os
 import platform
+import re
 import shutil
 import sys
 from pathlib import Path
 
 from radar_lib import checks
 from radar_lib.common import PLUGIN_ROOT, Pc, load_data, now
-from radar_lib.inventory import Inventory
+from radar_lib.inventory import Inventory, find_words
 from radar_lib.news import News
 from radar_lib.posts import brief, check
 from radar_lib.state import State
@@ -41,6 +43,7 @@ def summary(inventory):
         "skills_from_claude_ai": sorted({s["name"] for s in inventory.skills if s["where"] == "claude.ai"}),
         "instruction_files": [item["file"] for item in inventory.instructions[:30]],
         "plugins": [f"{p['id']} {p['version']}" for p in inventory.plugins], "mcp": sorted(inventory.mcp),
+        "hooks": sorted(inventory.hooks),
         "models_used": inventory.models_used,
     }
 
@@ -91,6 +94,11 @@ def collect(options):
     return report
 
 
+def find(options):
+    words = [word for word in dict.fromkeys(options.word) if re.fullmatch(r"[\w .:/@-]{3,60}", word)]
+    return find_words(Pc(), words[:10]) if words else {"error": "use words of 3 to 60 letters, digits, spaces or . : / @ - _"}
+
+
 def posts(options):
     state = State.of_this_scan(options.data)
     result = check(options.address, Web(), state, state.since())
@@ -131,13 +139,15 @@ def backup(options):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, work in (("collect", collect), ("posts", posts), ("commit", commit), ("reject", reject), ("backup", backup)):
+    for name, work in (("collect", collect), ("find", find), ("posts", posts), ("commit", commit), ("reject", reject), ("backup", backup)):
         command = commands.add_parser(name)
         command.set_defaults(work=work)
-        if name != "backup":
+        if name not in ("backup", "find"):
             command.add_argument("--data", required=True, help="folder where the plugin keeps its memory")
         if name == "collect":
             command.add_argument("--again", action="store_true", help="repeat the last report")
+        elif name == "find":
+            command.add_argument("word", nargs="+")
         elif name == "posts":
             command.add_argument("address", nargs="+", help="https://x.com/HANDLE/status/NUMBER or HANDLE/NUMBER")
         elif name in ("commit", "reject"):
@@ -146,7 +156,7 @@ def main():
             command.add_argument("file", nargs="+")
     options = parser.parse_args()
     if getattr(options, "data", None):
-        options.data = os.path.abspath(os.path.expanduser(options.data))
+        options.data = os.path.abspath(os.environ.get("EVAL_RADAR_DATA") or os.path.expanduser(options.data))
     if getattr(options, "file", None):
         options.file = [os.path.abspath(os.path.expanduser(name)) for name in options.file]
     # Windows looks for programs in the current folder first. Leave it, so that a

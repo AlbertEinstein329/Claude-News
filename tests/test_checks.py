@@ -140,6 +140,11 @@ class UnusedAndOlder(ChecksCase):
         found = self.kind("new-model")
         self.assertIn("claude-opus-5-6 came out on 2026-12-21", found[0]["what"])
         self.assertEqual(found[0]["where"][0], "~/.claude/skills/commit-notes/SKILL.md")  # the most used one first
+        self.assertTrue(found[0]["guide"].endswith("/prompting-claude-opus-5-6"))
+
+    def test_a_model_without_a_guide(self):
+        with mock.patch("radar_lib.checks.GUIDES", "https://platform.claude.com/docs/en/nowhere/prompting-"):
+            self.assertNotIn("guide", self.kind("new-model")[0])
 
     def test_nothing_old_nothing_to_say(self):
         import os
@@ -161,7 +166,7 @@ class Memory(ChecksCase):
 
     def test_the_most_serious_goes_first(self):
         self.assertEqual([item["kind"] for item in self.run_checks()], [
-            "retired-model", "missing-path", "changed-original", "outdated-plugin", "new-model", "unused-skills"])
+            "retired-model", "new-model", "missing-path", "changed-original", "outdated-plugin", "unused-skills"])
 
 
 if __name__ == "__main__":

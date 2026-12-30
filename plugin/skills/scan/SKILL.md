@@ -12,9 +12,23 @@ allowed-tools:
   - WebFetch(domain:claude.dev)
   - WebFetch(domain:code.claude.com)
   - WebFetch(domain:platform.claude.com)
-  - Read(//**/CLAUDE.md)
+  - Read(//**/CLAUDE*.md)
   - Read(//**/AGENTS.md)
   - Read(//**/SKILL.md)
+  - Read(//**/.claude/**/*.md)
+disallowed-tools:
+  - Bash(grep *)
+  - Bash(rg *)
+  - Bash(find *)
+  - Bash(cat *)
+  - Bash(git grep *)
+  - PowerShell(Select-String *)
+  - PowerShell(Get-Content *)
+  - Read(//**/.env*)
+  - Read(//**/.mcp.json)
+  - Read(//**/.claude.json)
+  - Read(//**/.claude/settings*.json)
+  - Read(//**/.credentials.json)
 ---
 
 # Radar scan
@@ -39,7 +53,7 @@ It prints:
 
 - `findings`: what went out of date on this computer, already checked. With `sure: false`, look at the file before you believe it. `status` says whether an earlier report told it.
 - `news`: what is new since `scan.news_since`, source by source. `matches` are words in common with the user's projects, not proof that it suits them. `doubt` is a reason not to recommend it.
-- `setup`: projects with their technologies, skills with how often they were used, plugins, MCP servers and models.
+- `setup`: projects with their technologies, skills with how often they were used, plugins, MCP servers, hooks and models.
 - `scout_brief`, `coverage` and `notes`.
 
 ## 2. Look at X
@@ -54,8 +68,20 @@ It prints the `posts` that X confirms, with their real text and date. For the re
 
 ## 3. Judge
 
-Keep something only if you can name what it changes for this user: a file, a project, a setting or a habit. Read what you need for that: the skill or CLAUDE.md it touches, and the linked page when it is on claude.dev, code.claude.com or platform.claude.com. Posts about how to work with a new model are worth reading against the user's CLAUDE.md files.
+Keep something only if you can name what it changes for this user: a file, a project, a setting or a habit. These are the ways to find out:
 
+- **Skills and CLAUDE.md files:** the Read tool. `cat`, `grep` and the like are blocked during a scan.
+- **Linked pages** on claude.dev, code.claude.com or platform.claude.com: WebFetch, or the agent that has it.
+- **Code and settings:** ask the script whether they use something, up to ten words at once. It answers with files and lines, and never shows what they hold. Don't open them, because keys live there and whatever you read stays in the conversation.
+
+  ```bash
+  python3 "${CLAUDE_PLUGIN_ROOT}/scripts/radar.py" find temperature budget_tokens
+  ```
+
+How to choose:
+
+- A new model is the main reason for a setup to fall behind. When there is a new `new-model` finding, read its `guide`, which is Anthropic's page about writing for that model, and then the skills and CLAUDE.md files that it lists. Name the lines that no longer suit the model and what to put in their place, and offer the review in its `fix` for the rest.
+- What an earlier report told doesn't need studying again: findings with `status: open since` only go in the last lines.
 - One point for each thing to do. Several notes about the same thing are one point.
 - Leave out fixes and additions that ask nothing of the user and that they wouldn't notice.
 - Stars, points and likes show attention, not quality. A tool that is only popular needs a clear use in one of the user's projects to get in.
@@ -92,11 +118,12 @@ Then write the report as your last message, because a scheduled run keeps only t
 ## Worth a look
 <Popular, and nobody checked it.>
 
-Still open: <points of earlier reports that nobody solved, in one line>
-Coverage: news since <date>. Answered: <sources>. Didn't answer: <source and reason>.
+**Still open:** <what earlier reports told and nobody solved: a few words and the file of each one, numbered>
+
+**Coverage:** news since <date>. Answered: <sources>. Didn't answer: <source and reason>.
 ```
 
-Number the points in a row through all the levels. Leave out what has nothing to say, whether it is a level or a line. Every point has a link and a date, except facts found only on this computer: say those were checked there. A new tool also gets one sentence on what it would do in the user's project, and the reminder to read it before installing it.
+Number everything in a row, through all the levels and what is still open. Leave out what has nothing to say, whether it is a level or a line. Every point has a link and a date, except facts found only on this computer: say those were checked there. A new tool also gets one sentence on what it would do in the user's project, and the reminder to read it before installing it.
 
 Close by saying that they can answer with the numbers to apply and the numbers they don't want to hear about again. If `scan.first_scan` is true, offer to run it every week.
 

@@ -219,6 +219,30 @@ class Posts(RadarCase):
         self.assertEqual(self.radar("commit", "--data", self.data, post["id"]), {"remembered": 1})
 
 
+class Find(RadarCase):
+    def test_says_where_and_never_what(self):
+        shop = "~/work/" + fake_pc.PRIVATE_NAMES[0]
+        result = self.radar("find", "claude-sonnet-4-20250514", "Anthropic", "ANTHROPIC_API_KEY", "nothing like this")
+        self.assertEqual(result, {"complete": True, "words": {
+            "claude-sonnet-4-20250514": {"places": [f"{shop}/src/lib/ai.ts:3"], "total": 1},
+            "Anthropic": {"places": [f"{shop}/src/lib/ai.ts:1"], "total": 1},
+            "ANTHROPIC_API_KEY": {"places": ["~/.claude/settings.json:1"], "total": 1},  # an option's name. .env stays closed
+            "nothing like this": {"places": [], "total": 0}}})
+
+    def test_instructions_and_skills_too(self):
+        write(self.pc["shop"] / ".claude" / "rules" / "style.md", "Keep it tidy.\nUse ultrathink for prices.\n")
+        skill(self.pc["config"] / "skills", "deep", body="Always ultrathink.\n")
+        places = self.radar("find", "ultrathink")["words"]["ultrathink"]["places"]
+        self.assertEqual(places, ["~/.claude/skills/deep/SKILL.md:6", "~/work/" + fake_pc.PRIVATE_NAMES[0] + "/.claude/rules/style.md:2"])
+
+    def test_values_in_settings_stay_put(self):
+        words = self.radar("find", "notify", fake_pc.SECRETS[0], fake_pc.SECRETS[1], "PreToolUse")["words"]
+        self.assertEqual([entry["total"] for entry in words.values()], [0, 0, 0, 1])
+
+    def test_odd_words(self):
+        self.assertIn("error", self.radar("find", "x", "a|b(c)*"))
+
+
 class Backup(RadarCase):
     def test_copies_stay_when_the_plugin_is_removed(self):
         file = self.pc["shop"] / "CLAUDE.md"

@@ -48,6 +48,12 @@ GITHUB = re.compile(
 
 # ---------------------------------------------------------------- projects
 
+def is_code(path):
+    """Code and configuration of a project, never a file that is there to hold keys."""
+    name = path.rsplit("/", 1)[-1]
+    return name.endswith(CODE) and not PRIVATE.search(name) and ".claude/" not in path
+
+
 def _peek(log):
     """The folder and the last model of a saved session. Reads two ends of the file and keeps only that."""
     folder = model = None
@@ -282,6 +288,44 @@ def _models_in(text, limit=20):
     ]
 
 
+def _where_to_look(pc, stop):
+    """([(file, whether it holds settings)], whether it got to the end) of what `find` reads. No .env files, keys or credentials."""
+    files, homes, complete = [], [pc.config], True
+    for root, _ in find_projects(pc)[0]:
+        inside, _, claude_folders, whole = _walk(root, stop)
+        complete = complete and whole
+        homes += map(Path, claude_folders)
+        files += [(root / path, path.endswith(".mcp.json")) for path in inside
+                  if is_code(path) or (path.rsplit("/", 1)[-1] in INSTRUCTIONS and ".claude/" not in path)]
+    for home in homes:
+        files += [(home / "CLAUDE.md", False), (home / "settings.json", True), (home / "settings.local.json", True)]
+        for folder in (home / "agents", home / "commands", home / "rules", *map(Path, find_skills(home / "skills"))):
+            if "/skills/synced/" not in folder.as_posix():  # those come from claude.ai and can't be edited here
+                files += [(path, False) for path in sorted(folder.rglob("*.md"))]
+    return files, complete
+
+
+def find_words(pc, words):
+    """Where the projects, the instructions and the settings use each word: file and line, never what the line holds.
+
+    In settings only the names of the options count, because their values can be keys.
+    """
+    stop = time.monotonic() + SECONDS_IN_TOTAL
+    files, complete = _where_to_look(pc, stop)
+    found = {word: {"places": [], "total": 0} for word in words}
+    for path, settings in files:
+        if time.monotonic() > stop:
+            complete = False
+            break
+        text = read_text(path, 300_000) or ""
+        for word, result in found.items():
+            pattern = r'"{}"\s*:' if settings else r"(?<![\w-]){}(?![\w-])"
+            lines = [text.count("\n", 0, match.start()) + 1 for match in re.finditer(pattern.format(re.escape(word)), text)]
+            result["total"] += len(lines)
+            result["places"] += [f"{pc.show(path)}:{line}" for line in lines[:8 - len(result["places"])]]
+    return {"words": found, "complete": complete}
+
+
 class Inventory:
     def __init__(self, pc):
         self.pc = pc
@@ -289,7 +333,7 @@ class Inventory:
         self.projects, self.skills, self.instructions = [], [], []
         self.mcp, self.notes = set(), []
         self.agents = 0
-        self.hooks = False
+        self.hooks = set()      # the events that have one, such as Stop
         self.models_used = {}
         self.models_named = []  # {project, model, file, line, kind}
         self.missing = []       # {project, file, line, path, why, sure, now}
@@ -307,7 +351,9 @@ class Inventory:
         data = read_json(path)
         if not isinstance(data, dict):
             return
-        self.hooks = self.hooks or bool(data.get("hooks"))
+        hooks = data.get("hooks")
+        if isinstance(hooks, dict):
+            self.hooks.update(event for event, value in hooks.items() if value)
         overrides = data.get("skillOverrides")
         if isinstance(overrides, dict):
             self._off.update(name for name, value in overrides.items() if value == "off")
@@ -387,8 +433,7 @@ class Inventory:
 
         looked = 0
         for path in files:
-            name = path.rsplit("/", 1)[-1]
-            if not name.endswith(CODE) or PRIVATE.search(name) or ".claude/" in path:
+            if not is_code(path):
                 continue
             looked += 1
             if looked > MAX_CODE_FILES or time.monotonic() > deadline:

@@ -84,11 +84,16 @@ def build(home):
         "primaryApiKey": SECRETS[0],
     }))
     config = home / ".claude"
-    write(config / "settings.json", json.dumps({"env": {"ANTHROPIC_API_KEY": SECRETS[0]}, "hooks": {"Stop": []}}))
+    write(config / "settings.json", json.dumps({"env": {"ANTHROPIC_API_KEY": SECRETS[0]}, "hooks": {
+        "Stop": [{"hooks": [{"type": "command", "command": f"notify --token {SECRETS[1]}"}]}], "PreToolUse": []}}))
     write(config / "CLAUDE.md", "Answer in Spanish.\n")
 
     # Skills of the user: one in daily use, one copied from GitHub, one never used.
-    skill(config / "skills", "commit-notes", "Writes commit messages.")
+    skill(config / "skills", "commit-notes", "Writes commit messages.",
+          "Take a deep breath and think step by step before you write anything.\n\n"
+          "CRITICAL: you MUST ALWAYS read EVERY file of the repository first. NEVER skip one.\n\n"
+          "Write the message in Spanish, in the imperative, 72 characters at most.\n\n"
+          "When you finish, check your work three times and print the three checks.\n")
     skill(config / "skills", "page-design", "Designs web pages.", "Old advice.\n")
     skill(config / "skills", "old-converter", "Converts files.", days_old=200)
     write(home / ".agents" / ".skill-lock.json", json.dumps({"version": 3, "skills": {"page-design": {
